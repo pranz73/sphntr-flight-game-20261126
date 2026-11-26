@@ -4,7 +4,7 @@
 // kit's vendored library. Runs twice must write the same bytes: nothing
 // here reads the clock, the network, or anything outside the repository.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-game.ts";
@@ -23,7 +23,9 @@ const CAPS = {
   game_path_max_bytes: 1000
 };
 
-rmSync(OUT, { recursive: true, force: true });
+// Never delete the output directory first: the grader hands us a
+// writable /output mount and removing it fails (EBUSY/EACCES).
+// Just make sure it exists, then fill it.
 mkdirSync(OUT, { recursive: true });
 
 for (const name of ["game", "screenshots"]) {
